@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ResumeIQ – Candidate Database</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--ink:#0d0d14;--paper:#f5f4ef;--cream:#ede9df;--rule:#d5d0c4;--teal:#1a7a6e;--teal-light:#e8f4f2;--teal-mid:#2a9d8e;--coral:#e05c3a;--text:#1a1a24;--muted:#6b6b7a;--mono:'JetBrains Mono',monospace;--serif:'Instrument Serif',serif;--sans:'Inter',sans-serif;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--paper);color:var(--text);font-family:var(--sans);min-height:100vh;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 48px;border-bottom:1px solid var(--rule);background:var(--paper);position:sticky;top:0;z-index:100;}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:24px;color:var(--ink);text-decoration:none;}
+.dot{width:10px;height:10px;background:var(--teal);border-radius:50%;display:inline-block;}
+.nav-links{display:flex;gap:32px;}
+.nav-links a{font-size:14px;color:var(--muted);text-decoration:none;font-weight:500;transition:color 0.2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--teal);}
+.nav-badge{font-family:var(--mono);font-size:11px;background:var(--teal-light);color:var(--teal);border:1px solid var(--teal-mid);padding:5px 12px;border-radius:4px;}
+.main{max-width:1100px;margin:0 auto;padding:48px;}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:32px;}
+.page-head h1{font-family:var(--serif);font-size:40px;color:var(--ink);}
+.page-head p{color:var(--muted);font-size:14px;margin-top:4px;}
+.add-btn{background:var(--teal);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:background 0.2s;text-decoration:none;display:inline-block;}
+.add-btn:hover{background:var(--teal-mid);}
+.stats-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:20px 22px;}
+.stat-val{font-family:var(--serif);font-size:36px;color:var(--teal);line-height:1;}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:4px;font-family:var(--mono);}
+.chart-card{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:24px;margin-bottom:28px;}
+.chart-title{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:18px;}
+.search-row{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;}
+.search-input{flex:1;min-width:200px;background:#fff;border:1px solid var(--rule);border-radius:9px;padding:11px 16px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;transition:border-color 0.2s;}
+.search-input:focus{border-color:var(--teal);}
+.search-input::placeholder{color:var(--muted);}
+.skill-filter{background:#fff;border:1px solid var(--rule);border-radius:9px;padding:11px 14px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;cursor:pointer;}
+.count-badge{font-family:var(--mono);font-size:12px;background:var(--cream);color:var(--muted);padding:6px 14px;border-radius:6px;align-self:center;}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;}
+.candidate-card{background:#fff;border:1px solid var(--rule);border-radius:12px;overflow:hidden;transition:all 0.2s;animation:fadeUp 0.3s ease both;}
+.candidate-card:hover{border-color:var(--teal);box-shadow:0 4px 20px rgba(26,122,110,0.1);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card-head{padding:18px 20px;background:var(--ink);}
+.card-name{font-family:var(--serif);font-size:20px;color:#fff;}
+.card-file{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.4);margin-top:3px;}
+.card-body{padding:16px 20px;}
+.card-meta{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.card-meta-item{font-size:12.5px;color:var(--muted);}
+.card-skills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.skill-mini{font-family:var(--mono);font-size:10.5px;background:var(--teal-light);color:var(--teal);padding:3px 8px;border-radius:4px;}
+.more-skills{font-size:11px;color:var(--muted);align-self:center;font-family:var(--mono);}
+.card-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--cream);}
+.card-date{font-size:11px;color:var(--muted);font-family:var(--mono);}
+.del-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:4px 8px;border-radius:5px;transition:all 0.2s;}
+.del-btn:hover{color:var(--coral);background:#fff0ed;}
+.expand-section{display:none;padding:0 20px 16px;border-top:1px solid var(--cream);}
+.expand-section.open{display:block;}
+.exp-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:12px 0 6px;}
+.exp-entry{font-size:12.5px;color:var(--text);line-height:1.6;margin-bottom:6px;padding-left:10px;border-left:2px solid var(--rule);}
+.expand-btn{font-size:11.5px;color:var(--teal);background:none;border:none;cursor:pointer;font-family:var(--mono);text-decoration:underline;margin-top:4px;}
+.empty-state{text-align:center;padding:80px 20px;color:var(--muted);}
+.empty-icon{font-size:40px;margin-bottom:16px;}
+.spinner{width:28px;height:28px;border:3px solid var(--rule);border-top-color:var(--teal);border-radius:50%;animation:spin 0.8s linear infinite;margin:60px auto;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="nav-logo" href="/"><span class="dot"></span> ResumeIQ</a>
+  <div class="nav-links"><a href="/">Parser</a><a href="/database" class="active">Database</a></div>
+  <span class="nav-badge">SQLite Database</span>
+</nav>
+<div class="main">
+  <div class="page-head">
+    <div><h1>Candidate Database</h1><p>All parsed resumes — searchable by name or skill.</p></div>
+    <a href="/" class="add-btn">+ Parse New Resume</a>
+  </div>
+  <div class="stats-strip">
+    <div class="stat-card"><div class="stat-val" id="sTotal">—</div><div class="stat-lbl">TOTAL CANDIDATES</div></div>
+    <div class="stat-card"><div class="stat-val" id="sSkills">—</div><div class="stat-lbl">UNIQUE SKILLS TRACKED</div></div>
+    <div class="stat-card"><div class="stat-val" id="sTop">—</div><div class="stat-lbl">TOP SKILL IN DATABASE</div></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Top Skills Distribution</div>
+    <canvas id="skillChart" height="75"></canvas>
+  </div>
+  <div class="search-row">
+    <input class="search-input" id="searchName" type="text" placeholder="Search by name or email..." oninput="filterCards()"/>
+    <select class="skill-filter" id="skillFilter" onchange="filterCards()"><option value="">All Skills</option></select>
+    <span class="count-badge" id="countBadge">Loading...</span>
+  </div>
+  <div id="loading"><div class="spinner"></div></div>
+  <div class="cards-grid" id="cardsGrid"></div>
+  <div class="empty-state" id="emptyState" style="display:none"><div class="empty-icon">📭</div><p>No candidates yet.<br><a href="/" style="color:var(--teal)">Parse your first resume</a></p></div>
+  <div class="empty-state" id="noResults" style="display:none"><div class="empty-icon">🔍</div><p>No candidates match your filter.</p></div>
+</div>
+<script>
+let all=[];
+async function loadAll(){
+  try{
+    const[cR,sR]=await Promise.all([fetch('/api/candidates'),fetch('/api/stats')]);
+    all=await cR.json();const stats=await sR.json();
+    document.getElementById('loading').style.display='none';
+    document.getElementById('sTotal').textContent=stats.total||0;
+    const sk=new Set();all.forEach(c=>c.skills.forEach(s=>sk.add(s)));
+    document.getElementById('sSkills').textContent=sk.size;
+    const top=stats.top_skills?.[0];document.getElementById('sTop').textContent=top?top.skill:'--';
+    const sel=document.getElementById('skillFilter');
+    [...sk].sort().forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);});
+    if(stats.top_skills?.length)renderChart(stats.top_skills);
+    if(!all.length){document.getElementById('emptyState').style.display='block';return;}
+    filterCards();
+  }catch(e){document.getElementById('loading').innerHTML='<p style="text-align:center;padding:40px;color:var(--coral)">Failed to load. Make sure Flask is running.</p>';}
+}
+function renderChart(skills){
+  const ctx=document.getElementById('skillChart').getContext('2d');
+  new Chart(ctx,{type:'bar',data:{labels:skills.map(s=>s.skill),datasets:[{label:'Candidates',data:skills.map(s=>s.count),backgroundColor:'rgba(26,122,110,0.18)',borderColor:'#1a7a6e',borderWidth:2,borderRadius:6,borderSkipped:false}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#ede9df'},ticks:{color:'#6b6b7a',font:{family:'JetBrains Mono',size:11}}},y:{grid:{color:'#ede9df'},ticks:{color:'#6b6b7a',stepSize:1},beginAtZero:true}}}});
+}
+function filterCards(){
+  const q=document.getElementById('searchName').value.toLowerCase();
+  const sk=document.getElementById('skillFilter').value.toLowerCase();
+  const f=all.filter(c=>(!q||(c.name||'').toLowerCase().includes(q)||(c.email||'').toLowerCase().includes(q))&&(!sk||c.skills.some(s=>s.toLowerCase()===sk)));
+  document.getElementById('countBadge').textContent=f.length+' candidate'+(f.length!==1?'s':'');
+  document.getElementById('noResults').style.display=f.length===0&&all.length>0?'block':'none';
+  renderCards(f);
+}
+function renderCards(list){
+  const grid=document.getElementById('cardsGrid');
+  if(!list.length){grid.innerHTML='';return;}
+  grid.innerHTML=list.map((c,i)=>{
+    const ts=c.skills.slice(0,5);const ex=c.skills.length-ts.length;
+    const date=c.parsed_at?new Date(c.parsed_at+'Z').toLocaleDateString():'--';
+    const sHtml=ts.map(s=>'<span class="skill-mini">'+esc(s)+'</span>').join('')+(ex>0?'<span class="more-skills">+'+ex+' more</span>':'');
+    const eHtml=c.education.slice(0,2).map(e=>'<div class="exp-entry">'+esc(e)+'</div>').join('')||'<div class="exp-entry" style="color:var(--muted)">Not detected</div>';
+    const xHtml=c.experience.slice(0,2).map(e=>'<div class="exp-entry">'+esc(e)+'</div>').join('')||'<div class="exp-entry" style="color:var(--muted)">Not detected</div>';
+    return '<div class="candidate-card" style="animation-delay:'+(i*0.04)+'s"><div class="card-head"><div class="card-name">'+esc(c.name||'Unknown')+'</div><div class="card-file">'+esc(c.filename)+'</div></div><div class="card-body"><div class="card-meta">'+(c.email?'<div class="card-meta-item">✉️ '+esc(c.email)+'</div>':'')+(c.phone?'<div class="card-meta-item">📞 '+esc(c.phone)+'</div>':'')+(c.location?'<div class="card-meta-item">📍 '+esc(c.location)+'</div>':'')+'</div><div class="card-skills">'+(sHtml||'<span style="font-size:12px;color:var(--muted)">No skills</span>')+'</div><button class="expand-btn" onclick="toggleExpand(\''+c.id+'\')">Show details ▾</button></div><div class="expand-section" id="exp-'+c.id+'"><div class="exp-label">Education</div>'+eHtml+'<div class="exp-label">Experience</div>'+xHtml+'</div><div class="card-footer"><span class="card-date">'+date+'</span><button class="del-btn" onclick="deleteCard(\''+c.id+'\')">🗑 Delete</button></div></div>';
+  }).join('');
+}
+function toggleExpand(id){const el=document.getElementById('exp-'+id);el.classList.toggle('open');const btn=el.previousElementSibling.querySelector('.expand-btn');btn.textContent=el.classList.contains('open')?'Hide details ▴':'Show details ▾';}
+async function deleteCard(id){
+  if(!confirm('Delete this candidate?'))return;
+  await fetch('/api/candidates/'+id,{method:'DELETE'});
+  all=all.filter(c=>c.id!==id);filterCards();
+  const sR=await fetch('/api/stats');const s=await sR.json();document.getElementById('sTotal').textContent=s.total||0;
+}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+loadAll();
+</script>
+</body>
+</html>
